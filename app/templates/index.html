@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>note.create()</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Consolas', monospace;
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 100%);
+            color: #e6e6e6; padding: 20px; min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { 
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px; padding: 20px; 
+            background: rgba(255,255,255,0.02); border-radius: 8px;
+            border: 1px solid rgba(0,255,136,0.1);
+        }
+        h1 { 
+            font-size: 24px; font-weight: 600; color: #00ff88;
+            text-shadow: 0 0 10px rgba(0,255,136,0.3);
+        }
+        .config-link { 
+            color: #00ff88; text-decoration: none; padding: 8px 16px;
+            background: rgba(0,255,136,0.05); border-radius: 4px;
+            border: 1px solid rgba(0,255,136,0.2); font-size: 13px;
+            transition: all 0.2s;
+        }
+        .config-link:hover { 
+            background: rgba(0,255,136,0.1); 
+            box-shadow: 0 0 10px rgba(0,255,136,0.2);
+        }
+        .form-card { 
+            background: rgba(255,255,255,0.03); padding: 25px; 
+            border-radius: 8px; margin-bottom: 20px;
+            border: 1px solid rgba(0,255,136,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .form-group { margin-bottom: 18px; }
+        .folder-buttons { 
+            display: flex; flex-wrap: wrap; gap: 10px; 
+            margin-bottom: 18px;
+        }
+        .folder-btn {
+            padding: 10px 15px; border: 1px solid transparent;
+            border-radius: 4px; font-size: 14px; 
+            font-family: inherit; color: #0f1419;
+            cursor: pointer; transition: all 0.2s;
+            font-weight: 600;
+            background-image: none !important; /* Ensure color is not overridden by gradient */
+        }
+        .folder-btn.selected {
+            border-color: #fff;
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
+        label { 
+            display: block; font-size: 12px; text-transform: uppercase;
+            letter-spacing: 1px; margin-bottom: 6px; color: #00ff88;
+            font-weight: 500;
+        }
+        input, select, textarea { 
+            width: 100%; padding: 12px; border: 1px solid rgba(0,255,136,0.2);
+            border-radius: 4px; font-size: 15px; 
+            font-family: inherit; background: rgba(0,0,0,0.3);
+            color: #e6e6e6; transition: all 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { 
+            outline: none; border-color: #00ff88;
+            box-shadow: 0 0 10px rgba(0,255,136,0.2);
+            background: rgba(0,0,0,0.5);
+        }
+        textarea { 
+            height: 320px; resize: vertical; line-height: 1.6;
+        }
+        select { cursor: pointer; }
+        option { background: #1a1f2e; color: #e6e6e6; }
+        .button-group { display: flex; gap: 10px; }
+        button { 
+            flex-grow: 1; background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #0f1419; padding: 14px; border: none; 
+            border-radius: 4px; cursor: pointer; font-size: 15px; 
+            font-weight: 600; font-family: inherit;
+            text-transform: uppercase; letter-spacing: 1px;
+            transition: all 0.2s; box-shadow: 0 4px 15px rgba(0,255,136,0.2);
+        }
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,255,136,0.3);
+        }
+        button.secondary {
+            background: rgba(0,255,136,0.1); color: #00ff88;
+            box-shadow: none;
+        }
+        .status { 
+            padding: 12px; border-radius: 4px; margin-top: 15px;
+            display: none; font-size: 14px; font-weight: 500;
+            border-left: 3px solid;
+        }
+        .status.success { 
+            background: rgba(0,255,136,0.1); color: #00ff88;
+            border-color: #00ff88;
+        }
+        .status.error { 
+            background: rgba(255,82,82,0.1); color: #ff5252;
+            border-color: #ff5252;
+        }
+        .notes-section { 
+            background: rgba(255,255,255,0.02); padding: 25px; 
+            border-radius: 8px; border: 1px solid rgba(0,255,136,0.1);
+        }
+        .notes-section h2 { 
+            font-size: 14px; text-transform: uppercase; 
+            letter-spacing: 1.5px; color: #00ff88; margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+        .note-item { 
+            padding: 12px; margin: 10px 0; 
+            background: rgba(0,0,0,0.3); border-radius: 4px;
+            border-left: 3px solid #00ff88;
+            transition: all 0.2s; cursor: pointer;
+        }
+        .note-item:hover { 
+            background: rgba(0,0,0,0.5); 
+            transform: translateX(4px);
+        }
+        .note-item strong { color: #e6e6e6; font-size: 14px; }
+        .note-item small { color: #888; font-size: 11px; }
+        .empty-state { 
+            text-align: center; padding: 40px; color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>$ note.save()</h1>
+            <a href="/config" class="config-link">⚙ config</a>
+        </header>
+
+        <div class="form-card">
+            <input type="hidden" id="current-note-path" value="">
+            <input type="hidden" id="selected-folder" value="">
+            
+            <div class="form-group">
+                <label>// category (for new notes)</label>
+                <div id="folder-buttons" class="folder-buttons"></div>
+            </div>
+            <div class="form-group">
+                <label>// title</label>
+                <input type="text" id="title" placeholder="untitled" autofocus>
+            </div>
+            <div class="form-group">
+                <label>// tags</label>
+                <input type="text" id="tags" placeholder="tag1, tag2, tag3">
+            </div>
+            <div class="form-group">
+                <label>// content</label>
+                <textarea id="content" placeholder="= Your Typst content..."></textarea>
+            </div>
+            <div class="button-group">
+                <button onclick="saveNote()">⚡ save</button>
+                <button class="secondary" onclick="newNote()">✨ new</button>
+            </div>
+            <div id="status" class="status"></div>
+        </div>
+
+        <div class="notes-section">
+            <h2>// all_notes</h2>
+            <div class="search-bar">
+                <input type="text" id="search-query" placeholder="search content...">
+                <input type="text" id="search-tags" placeholder="filter by tags...">
+            </div>
+            <div id="notesList">loading...</div>
+        </div>
+    </div>
+
+    <script>
+        let isDirty = false;
+        
+        window.onload = function() {
+            loadFolders();
+            loadAllNotes();
+            setupDirtyCheck();
+            
+            document.getElementById('search-query').addEventListener('input', () => loadAllNotes());
+            document.getElementById('search-tags').addEventListener('input', () => loadAllNotes());
+        };
+
+        window.onbeforeunload = function() {
+            if (isDirty) {
+                return "You have unsaved changes. Are you sure you want to leave?";
+            }
+        };
+
+        function setupDirtyCheck() {
+            const fields = ['title', 'tags', 'content'];
+            fields.forEach(id => {
+                document.getElementById(id).addEventListener('input', () => {
+                    isDirty = true;
+                });
+            });
+        }
+
+        async function loadFolders() {
+            try {
+                const response = await fetch('/folders');
+                const data = await response.json();
+                const container = document.getElementById('folder-buttons');
+                if (!data.folders || data.folders.length === 0) {
+                    container.innerHTML = '<div class="empty-state" style="padding:0; color:#888;">no folders configured</div>';
+                } else {
+                    container.innerHTML = data.folders.map(f => 
+                        `<button class="folder-btn" style="background-color: ${f.color};" data-path="${f.path}" onclick="selectFolder(this)">
+                            ${f.displayName}
+                        </button>`
+                    ).join('');
+                }
+            } catch (error) {
+                showStatus('failed to load folders', 'error');
+            }
+        }
+        
+        function selectFolder(btnElement) {
+            // Deselect others
+            document.querySelectorAll('.folder-btn').forEach(btn => btn.classList.remove('selected'));
+            // Select clicked one
+            btnElement.classList.add('selected');
+            document.getElementById('selected-folder').value = btnElement.dataset.path;
+        }
+
+        async function loadAllNotes() {
+            const query = document.getElementById('search-query').value;
+            const tags = document.getElementById('search-tags').value;
+            try {
+                const response = await fetch(`/api/notes?query=${encodeURIComponent(query)}&tags=${encodeURIComponent(tags)}`);
+                const data = await response.json();
+                const notesList = document.getElementById('notesList');
+                if (data.notes.length === 0) {
+                    notesList.innerHTML = '<div class="empty-state">no notes found.</div>';
+                } else {
+                    notesList.innerHTML = data.notes.map(note => `
+                        <div class="note-item" style="border-left-color: ${note.color};" onclick="openNote('${note.path}')">
+                            <strong>${note.title}</strong><br>
+                            <small>🏷️ ${note.tags || 'no tags'}</small>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                document.getElementById('notesList').innerHTML = '<div class="empty-state" style="color:#ff5252;">error loading notes</div>';
+            }
+        }
+
+        function confirmLeave() {
+            return !isDirty || confirm("You have unsaved changes. Are you sure you want to discard them?");
+        }
+
+        function newNote() {
+            if (!confirmLeave()) return;
+            
+            document.getElementById('current-note-path').value = '';
+            document.getElementById('title').value = '';
+            document.getElementById('tags').value = '';
+            document.getElementById('content').value = '';
+            document.getElementById('folder-buttons').style.display = 'flex';
+            document.querySelectorAll('.folder-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('selected-folder').value = '';
+            document.getElementById('title').focus();
+            isDirty = false;
+        }
+
+        async function openNote(path) {
+            if (!confirmLeave()) return;
+
+            try {
+                const response = await fetch(`/api/note?path=${encodeURIComponent(path)}`);
+                if (!response.ok) throw new Error('Failed to load note');
+                
+                const data = await response.json();
+                document.getElementById('current-note-path').value = path;
+                document.getElementById('title').value = data.title;
+                document.getElementById('tags').value = data.tags;
+                document.getElementById('content').value = data.content;
+                document.getElementById('folder-buttons').style.display = 'none';
+                isDirty = false;
+                showStatus(`✓ opened: ${data.title}`, 'success');
+            } catch (error) {
+                showStatus(error.message, 'error');
+            }
+        }
+
+        async function saveNote() {
+            const path = document.getElementById('current-note-path').value;
+            const isUpdate = !!path;
+            
+            const data = {
+                title: document.getElementById('title').value.trim(),
+                tags: document.getElementById('tags').value.trim(),
+                content: document.getElementById('content').value.trim(),
+                path: path,
+                folder: document.getElementById('selected-folder').value
+            };
+
+            if (!data.title) {
+                showStatus('error: title required', 'error');
+                return;
+            }
+            if (!isUpdate && !data.folder) {
+                showStatus('error: category required for new notes', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/note', {
+                    method: isUpdate ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    showStatus(`✓ saved: ${data.title}`, 'success');
+                    if (!isUpdate) {
+                        document.getElementById('current-note-path').value = result.path;
+                        document.getElementById('folder-buttons').style.display = 'none';
+                    }
+                    isDirty = false;
+                    loadAllNotes(); // Refresh the list
+                } else {
+                    showStatus(`error: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus('failed to save note', 'error');
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            setTimeout(() => { status.style.display = 'none'; }, 5000);
+        }
+    </script>
+</body>
+</html>

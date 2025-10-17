@@ -1,0 +1,34 @@
+{
+  "folders": [
+    {
+      "color": "#26a269",
+      "displayName": "linux",
+      "path": "~/files/40_personal/general/linux"
+    },
+    {
+      "color": "#f6d32d",
+      "displayName": "quick_notes",
+      "path": "~/files/40_personal/general/quick_notes"
+    },
+    {
+      "color": "#1c71d8",
+      "displayName": "quick_ref",
+      "path": "~/files/40_personal/general/quick_ref"
+    },
+    {
+      "color": "#c01c28",
+      "displayName": "to-do",
+      "path": "~/files/40_personal/general/to-do"
+    },
+    {
+      "color": "#9141ac",
+      "displayName": "Write",
+      "path": "~/files/40_personal/general/Write"
+    },
+    {
+      "path": "~/files/20_projects/project_notes",
+      "displayName": "project_notes",
+      "color": "#C4316A"
+    }
+  ]
+}
